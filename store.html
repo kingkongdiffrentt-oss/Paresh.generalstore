@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="or">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ଆମ ଦୋକାନ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --green: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #d8f3dc;
+    --saffron: #e76f00;
+    --saffron-light: #ffb347;
+    --cream: #fefae0;
+    --brown: #5c3d11;
+    --white: #ffffff;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --shadow: 0 2px 12px rgba(0,0,0,0.10);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--cream); color: #1a1a1a; min-height: 100vh; }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--green) 0%, #1b4332 100%);
+    color: white;
+    padding: 0;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  }
+  .header-inner {
+    max-width: 1100px; margin: auto;
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .store-brand { display: flex; align-items: center; gap: 12px; }
+  .store-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--saffron); display: grid; place-items: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .store-name { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
+  .store-tagline { font-size: 0.78rem; opacity: 0.75; margin-top: 1px; font-family: 'Noto Sans Oriya', sans-serif; }
+  .admin-btn {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 0.82rem; font-weight: 600; transition: all 0.2s; white-space: nowrap;
+  }
+  .admin-btn:hover { background: rgba(255,255,255,0.22); }
+
+  /* ===== SEARCH & FILTER BAR ===== */
+  .controls-bar {
+    background: white; border-bottom: 1px solid #e5e7eb;
+    padding: 12px 20px;
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    max-width: 100%; position: sticky; top: 76px; z-index: 90;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; }
+  .search-wrap input {
+    width: 100%; padding: 9px 14px 9px 38px;
+    border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 0.88rem;
+    background: var(--gray-light); outline: none; transition: border 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--green-light); background: white; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 15px; }
+  .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    padding: 7px 14px; border-radius: 20px; border: 1.5px solid #d1d5db;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer; background: white;
+    transition: all 0.2s; white-space: nowrap; color: var(--gray);
+  }
+  .tab.active { background: var(--green); border-color: var(--green); color: white; }
+  .tab:hover:not(.active) { border-color: var(--green-light); color: var(--green); }
+
+  /* ===== MAIN STORE ===== */
+  #store-page { display: block; }
+  .store-main { max-width: 1100px; margin: auto; padding: 24px 16px 48px; }
+
+  .section-title {
+    font-size: 1.15rem; font-weight: 700; color: var(--brown);
+    margin: 28px 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 2px; background: var(--green-pale); border-radius: 2px; }
+
+  /* ===== PRODUCT GRID ===== */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .product-card {
+    background: white; border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .product-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.13); }
+  .product-img-wrap {
+    width: 100%; aspect-ratio: 1/1; background: var(--gray-light);
+    overflow: hidden; position: relative;
+  }
+  .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .product-img-wrap .no-img {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    font-size: 2.8rem;
+  }
+  .stock-badge {
+    position: absolute; top: 8px; right: 8px;
+    font-size: 0.65rem; font-weight: 700; padding: 3px 7px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .stock-badge.in { background: var(--green-pale); color: var(--green); }
+  .stock-badge.out { background: #fee2e2; color: #dc2626; }
+  .product-info { padding: 10px 12px 12px; }
+  .product-name { font-size: 0.88rem; font-weight: 700; line-height: 1.3; color: #111; margin-bottom: 4px; }
+  .product-unit { font-size: 0.73rem; color: var(--gray); margin-bottom: 7px; }
+  .product-price { font-size: 1.1rem; font-weight: 800; color: var(--saffron); }
+  .product-price span { font-size: 0.7rem; font-weight: 500; color: var(--gray); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--gray);
+    grid-column: 1/-1;
+  }
+  .empty-state .icon { font-size: 3.5rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 1rem; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--green); color: rgba(255,255,255,0.85);
+    text-align: center; padding: 18px;
+    font-size: 0.8rem;
+  }
+  footer strong { color: white; }
+
+  /* ===== ADMIN OVERLAY ===== */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); z-index: 200;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .overlay.active { display: flex; }
+
+  /* ===== LOGIN MODAL ===== */
+  .login-modal {
+    background: white; border-radius: 18px; padding: 36px 32px;
+    width: 100%; max-width: 360px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .login-modal .lock { font-size: 2.5rem; margin-bottom: 10px; }
+  .login-modal h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+  .login-modal p { font-size: 0.82rem; color: var(--gray); margin-bottom: 22px; }
+  .form-field { margin-bottom: 14px; text-align: left; }
+  .form-field label { font-size: 0.78rem; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db; border-radius: 9px;
+    font-size: 0.88rem; outline: none; transition: border 0.2s; font-family: inherit;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    border-color: var(--green-light);
+  }
+  .form-field textarea { resize: vertical; min-height: 70px; }
+  .btn-primary {
+    width: 100%; padding: 12px; background: var(--green); color: white;
+    border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #1b4332; }
+  .btn-cancel {
+    width: 100%; padding: 10px; background: transparent; color: var(--gray);
+    border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.2s;
+  }
+  .btn-cancel:hover { border-color: #9ca3af; color: #374151; }
+  .error-msg { color: #dc2626; font-size: 0.8rem; margin-top: 8px; }
+
+  /* ===== ADMIN PANEL ===== */
+  #admin-page { display: none; }
+  .admin-header {
+    background: linear-gradient(135deg, #1b4332, var(--green));
+    color: white; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .admin-header h1 { font-size: 1.2rem; font-weight: 800; }
+  .btn-logout {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: white; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 0.82rem; font-weight: 600;
+  }
+  .admin-body { max-width: 900px; margin: auto; padding: 24px 16px 48px; }
+
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .admin-grid { grid-template-columns: 1fr; } }
+
+  .admin-card {
+    background: white; border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .admin-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--brown); }
+
+  .product-list-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #f0f0f0;
+  }
+  .product-list-item:last-child { border-bottom: none; }
+  .pli-img {
+    width: 44px; height: 44px; border-radius: 8px; background: var(--gray-light);
+    overflow: hidden; flex-shrink: 0; display: grid; place-items: center;
+  }
+  .pli-img img { width: 100%; height: 100%; object-fit: cover; }
+  .pli-info { flex: 1; min-width: 0; }
+  .pli-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pli-meta { font-size: 0.73rem; color: var(--gray); }
+  .pli-price { font-size: 0.9rem; font-weight: 700; color: var(--saffron); white-space: nowrap; }
+  .pli-actions { display: flex; gap: 6px; }
+  .btn-edit {
+    padding: 5px 11px; font-size: 0.75rem; font-weight: 600; border-radius: 6px;
+    border: none; cursor: pointer; background: #dbeafe; color: #1d4ed8; transition: background 0.2s;
+  }
+  .btn-edit:hover { background: #bfdbfe; }
+  .btn-del {
+    padding: 5px 11px; font-size: 0.75rem; font-weight: 600; border-radius: 6px;
+    border: none; cursor: pointer; background: #fee2e2; color: #dc2626; transition: background 0.2s;
+  }
+  .btn-del:hover { background: #fecaca; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-box {
+    background: var(--gray-light); border-radius: 10px; padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 1.6rem; font-weight: 800; color: var(--green); }
+  .stat-box .lbl { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+
+  .img-preview-wrap { margin-top: 8px; display: none; }
+  .img-preview-wrap img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid var(--green-pale); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1b4332; color: white; padding: 12px 24px; border-radius: 40px;
+    font-size: 0.88rem; font-weight: 600; z-index: 999;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 480px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .store-name { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== STORE PAGE ===== -->
+<div id="store-page">
+  <header>
+    <div class="header-inner">
+      <div class="store-brand">
+        <div class="store-icon">🛒</div>
+        <div>
+          <div class="store-name" id="store-display-name">ଆମ ଦୋକାନ</div>
+          <div class="store-tagline">ସତାଜ ସାମଗ୍ରୀ • ଉଚିତ ମୂଲ୍ୟ</div>
+        </div>
+      </div>
+      <button class="admin-btn" onclick="openLoginModal()">⚙ Admin</button>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Product ଖୋଜ..." oninput="renderStore()">
+    </div>
+    <div class="filter-tabs" id="filter-tabs">
+      <button class="tab active" data-cat="all" onclick="setFilter('all', this)">ସବୁ</button>
+    </div>
+  </div>
+
+  <main class="store-main">
+    <div id="product-sections"></div>
+  </main>
+
+  <footer>
+    <strong id="footer-name">ଆମ ଦୋକାନ</strong> — ଆପଣଙ୍କ ବିଶ୍ୱସ୍ତ ଦୋକାନ 🙏
+  </footer>
+</div>
+
+<!-- ===== ADMIN PAGE ===== -->
+<div id="admin-page">
+  <div class="admin-header">
+    <h1>🔐 Admin Panel — ଦୋକାନ ପରିଚାଳନା</h1>
+    <button class="btn-logout" onclick="logout()">Logout →</button>
+  </div>
+  <div class="admin-body">
+    <div class="stats-row">
+      <div class="stat-box"><div class="num" id="stat-total">0</div><div class="lbl">ମୋଟ Products</div></div>
+      <div class="stat-box"><div class="num" id="stat-cats">0</div><div class="lbl">Categories</div></div>
+      <div class="stat-box"><div class="num" id="stat-instock">0</div><div class="lbl">In Stock</div></div>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h3 id="form-title">➕ ନୂଆ Product ଯୋଡ଼ !</h3>
+        <div class="form-field">
+          <label>Product ନାମ *</label>
+          <input type="text" id="f-name" placeholder="ଯଥା: ଚାଉଳ, ଡ଼ାଲ...">
+        </div>
+        <div class="form-field">
+          <label>Category *</label>
+          <input type="text" id="f-cat" placeholder="ଯଥା: ଚାଉଳ ଓ ଡ଼ାଲ, ତେଲ...">
+        </div>
+        <div class="form-field">
+          <label>ମୂଲ୍ୟ (₹) *</label>
+          <input type="number" id="f-price" placeholder="ଯଥା: 60" min="0">
+        </div>
+        <div class="form-field">
+          <label>ପରିମାଣ / Unit</label>
+          <input type="text" id="f-unit" placeholder="ଯଥା: 1 kg, 500g, 1 litre">
+        </div>
+        <div class="form-field">
+          <label>Product Image URL</label>
+          <input type="url" id="f-img" placeholder="https://..." oninput="previewImg()">
+          <div class="img-preview-wrap" id="img-preview-wrap">
+            <img id="img-preview" src="" alt="preview">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Stock Status</label>
+          <select id="f-stock">
+            <option value="in">✅ In Stock</option>
+            <option value="out">❌ Out of Stock</option>
+          </select>
+        </div>
+        <input type="hidden" id="f-edit-id" value="">
+        <button class="btn-primary" onclick="saveProduct()" id="save-btn">✅ Product Save କର</button>
+        <button class="btn-cancel" id="cancel-edit-btn" style="display:none" onclick="cancelEdit()">Cancel</button>
+      </div>
+
+      <div class="admin-card" style="overflow-y:auto; max-height: 520px;">
+        <h3>📦 Products List</h3>
+        <div id="admin-product-list"></div>
+      </div>
+    </div>
+
+    <div class="admin-card" style="margin-top:20px">
+      <h3>⚙ ଦୋକାନ Settings</h3>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-field" style="flex:1;min-width:180px;margin-bottom:0">
+          <label>ଦୋକାନ ନାମ</label>
+          <input type="text" id="s-store-name" placeholder="ଆମ ଦୋକାନ">
+        </div>
+        <div class="form-field" style="flex:1;min-width:180px;margin-bottom:0">
+          <label>Admin Password ବଦଳ</label>
+          <input type="password" id="s-password" placeholder="ନୂଆ password">
+        </div>
+        <button class="btn-primary" style="width:auto;padding:10px 22px;margin-bottom:0" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN MODAL ===== -->
+<div class="overlay" id="login-overlay">
+  <div class="login-modal">
+    <div class="lock">🔒</div>
+    <h2>Admin Login</h2>
+    <p>ଦୋକାନ ପରିଚାଳନା ପାଇଁ password ଦିଅ</p>
+    <div class="form-field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Password ଲେଖ..." onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="error-msg" id="login-error"></div>
+    <button class="btn-primary" onclick="doLogin()" style="margin-top:14px">Login →</button>
+    <button class="btn-cancel" onclick="closeLoginModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== EDIT MODAL ===== -->
+<div class="overlay" id="edit-overlay" style="display:none; align-items:center; justify-content:center; padding:16px;">
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA MANAGEMENT =====
+const STORE_KEY = 'aama_dokana_data';
+
+function getData() {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) return JSON.parse(raw);
+  // Default demo products
+  const demo = {
+    storeName: 'ଆମ ଦୋକାନ',
+    password: 'admin123',
+    products: [
+      { id: 1, name: 'ଚାଉଳ (HMT)', category: 'ଚାଉଳ ଓ ଡ଼ାଲ', price: 55, unit: '1 kg', img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80', stock: 'in' },
+      { id: 2, name: 'ମୁଗ ଡ଼ାଲ', category: 'ଚାଉଳ ଓ ଡ଼ାଲ', price: 90, unit: '500g', img: 'https://images.unsplash.com/photo-1647087580183-46a1a7c952e3?w=400&q=80', stock: 'in' },
+      { id: 3, name: 'ସୋୟାବিন ତେଲ', category: 'ତେଲ ଓ ଘିଅ', price: 130, unit: '1 litre', img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80', stock: 'in' },
+      { id: 4, name: 'ଆଟା (Wheat)', category: 'ଆଟା ଓ ମଇଦା', price: 45, unit: '1 kg', img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&q=80', stock: 'in' },
+      { id: 5, name: 'ଚିନି', category: 'ଚିନି ଓ ଲୁଣ', price: 42, unit: '1 kg', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', stock: 'in' },
+      { id: 6, name: 'ଲୁଣ (Tata)', category: 'ଚିନି ଓ ଲୁଣ', price: 20, unit: '1 kg', img: 'https://images.unsplash.com/photo-1596207498818-c2d3c95a6b42?w=400&q=80', stock: 'in' },
+    ]
+  };
+  saveData(demo);
+  return demo;
+}
+
+function saveData(data) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+
+// ===== STORE RENDER =====
+let activeFilter = 'all';
+
+function renderStore() {
+  const data = getData();
+  const search = document.getElementById('search-input').value.toLowerCase();
+  document.getElementById('store-display-name').textContent = data.storeName || 'ଆମ ଦୋକାନ';
+  document.getElementById('footer-name').textContent = data.storeName || 'ଆମ ଦୋକାନ';
+
+  const cats = [...new Set(data.products.map(p => p.category))];
+  // Render filter tabs
+  const tabsEl = document.getElementById('filter-tabs');
+  tabsEl.innerHTML = `<button class="tab ${activeFilter==='all'?'active':''}" data-cat="all" onclick="setFilter('all',this)">ସବୁ</button>`;
+  cats.forEach(c => {
+    tabsEl.innerHTML += `<button class="tab ${activeFilter===c?'active':''}" data-cat="${c}" onclick="setFilter('${c.replace(/'/g,"\\'")}',this)">${c}</button>`;
+  });
+
+  // Filter products
+  let filtered = data.products.filter(p => {
+    const matchCat = activeFilter === 'all' || p.category === activeFilter;
+    const matchSearch = p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  const sectionsEl = document.getElementById('product-sections');
+  if (filtered.length === 0) {
+    sectionsEl.innerHTML = `<div class="product-grid"><div class="empty-state"><div class="icon">🔍</div><p>କୌଣସି product ମିଳିଲା ନାହିଁ</p></div></div>`;
+    return;
+  }
+
+  // Group by category
+  const grouped = {};
+  filtered.forEach(p => {
+    if (!grouped[p.category]) grouped[p.category] = [];
+    grouped[p.category].push(p);
+  });
+
+  let html = '';
+  const showSections = activeFilter === 'all' && !search;
+  if (showSections) {
+    Object.keys(grouped).forEach(cat => {
+      html += `<div class="section-title">🏷 ${cat}</div>`;
+      html += `<div class="product-grid">`;
+      grouped[cat].forEach(p => html += productCardHTML(p));
+      html += `</div>`;
+    });
+  } else {
+    html += `<div class="product-grid">`;
+    filtered.forEach(p => html += productCardHTML(p));
+    html += `</div>`;
+  }
+  sectionsEl.innerHTML = html;
+}
+
+function productCardHTML(p) {
+  const imgHTML = p.img
+    ? `<img src="${p.img}" alt="${p.name}" onerror="this.parentNode.innerHTML='<div class=no-img>🛒</div>'">`
+    : `<div class="no-img">🛒</div>`;
+  return `
+  <div class="product-card">
+    <div class="product-img-wrap">
+      ${imgHTML}
+      <span class="stock-badge ${p.stock}">${p.stock === 'in' ? 'Available' : 'Out of Stock'}</span>
+    </div>
+    <div class="product-info">
+      <div class="product-name">${p.name}</div>
+      <div class="product-unit">${p.unit || ''}</div>
+      <div class="product-price">₹${p.price} <span>/ ${p.unit||'unit'}</span></div>
+    </div>
+  </div>`;
+}
+
+function setFilter(cat, el) {
+  activeFilter = cat;
+  renderStore();
+}
+
+// ===== LOGIN =====
+function openLoginModal() {
+  document.getElementById('login-overlay').classList.add('active');
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+  setTimeout(() => document.getElementById('login-pass').focus(), 100);
+}
+function closeLoginModal() {
+  document.getElementById('login-overlay').classList.remove('active');
+}
+function doLogin() {
+  const pass = document.getElementById('login-pass').value;
+  const data = getData();
+  if (pass === (data.password || 'admin123')) {
+    closeLoginModal();
+    showAdmin();
+  } else {
+    document.getElementById('login-error').textContent = '❌ ଭୁଲ password! ଆଉ ଥରେ ଚେଷ୍ଟା କର।';
+  }
+}
+
+// ===== ADMIN PANEL =====
+function showAdmin() {
+  document.getElementById('store-page').style.display = 'none';
+  document.getElementById('admin-page').style.display = 'block';
+  renderAdmin();
+  const data = getData();
+  document.getElementById('s-store-name').value = data.storeName || '';
+}
+
+function logout() {
+  document.getElementById('admin-page').style.display = 'none';
+  document.getElementById('store-page').style.display = 'block';
+  renderStore();
+}
+
+function renderAdmin() {
+  const data = getData();
+  const cats = new Set(data.products.map(p => p.category));
+  const inStock = data.products.filter(p => p.stock === 'in').length;
+  document.getElementById('stat-total').textContent = data.products.length;
+  document.getElementById('stat-cats').textContent = cats.size;
+  document.getElementById('stat-instock').textContent = inStock;
+
+  const listEl = document.getElementById('admin-product-list');
+  if (data.products.length === 0) {
+    listEl.innerHTML = `<div class="empty-state" style="padding:20px"><div class="icon">📦</div><p>ଏଠି product ଯୋଡ଼ !</p></div>`;
+    return;
+  }
+  listEl.innerHTML = data.products.map(p => `
+    <div class="product-list-item">
+      <div class="pli-img">
+        ${p.img ? `<img src="${p.img}" alt="${p.name}" onerror="this.parentNode.innerHTML='🛒'">` : '🛒'}
+      </div>
+      <div class="pli-info">
+        <div class="pli-name">${p.name}</div>
+        <div class="pli-meta">${p.category} · ${p.unit||''} · ${p.stock==='in'?'✅ In Stock':'❌ Out'}</div>
+      </div>
+      <div class="pli-price">₹${p.price}</div>
+      <div class="pli-actions">
+        <button class="btn-edit" onclick="editProduct(${p.id})">✏</button>
+        <button class="btn-del" onclick="deleteProduct(${p.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveProduct() {
+  const name = document.getElementById('f-name').value.trim();
+  const cat = document.getElementById('f-cat').value.trim();
+  const price = parseFloat(document.getElementById('f-price').value);
+  const unit = document.getElementById('f-unit').value.trim();
+  const img = document.getElementById('f-img').value.trim();
+  const stock = document.getElementById('f-stock').value;
+  const editId = document.getElementById('f-edit-id').value;
+
+  if (!name || !cat || isNaN(price)) {
+    showToast('⚠ ନାମ, category ଓ ମୂଲ୍ୟ ଆବଶ୍ୟକ!');
+    return;
+  }
+
+  const data = getData();
+  if (editId) {
+    const idx = data.products.findIndex(p => p.id == editId);
+    if (idx > -1) {
+      data.products[idx] = { id: parseInt(editId), name, category: cat, price, unit, img, stock };
+      showToast('✅ Product Update ହୋଇଗଲା!');
+    }
+  } else {
+    const newId = data.products.length ? Math.max(...data.products.map(p=>p.id)) + 1 : 1;
+    data.products.push({ id: newId, name, category: cat, price, unit, img, stock });
+    showToast('✅ ନୂଆ Product ଯୋଡ଼ ହୋଇଗଲା!');
+  }
+  saveData(data);
+  clearForm();
+  renderAdmin();
+}
+
+function editProduct(id) {
+  const data = getData();
+  const p = data.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('f-name').value = p.name;
+  document.getElementById('f-cat').value = p.category;
+  document.getElementById('f-price').value = p.price;
+  document.getElementById('f-unit').value = p.unit || '';
+  document.getElementById('f-img').value = p.img || '';
+  document.getElementById('f-stock').value = p.stock || 'in';
+  document.getElementById('f-edit-id').value = p.id;
+  document.getElementById('form-title').textContent = '✏ Product Edit କର';
+  document.getElementById('save-btn').textContent = '💾 Update কর';
+  document.getElementById('cancel-edit-btn').style.display = 'block';
+  previewImg();
+  document.getElementById('f-name').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  clearForm();
+}
+
+function clearForm() {
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-cat').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-unit').value = '';
+  document.getElementById('f-img').value = '';
+  document.getElementById('f-stock').value = 'in';
+  document.getElementById('f-edit-id').value = '';
+  document.getElementById('form-title').textContent = '➕ ନୂଆ Product ଯୋଡ଼ !';
+  document.getElementById('save-btn').textContent = '✅ Product Save କର';
+  document.getElementById('cancel-edit-btn').style.display = 'none';
+  document.getElementById('img-preview-wrap').style.display = 'none';
+}
+
+function deleteProduct(id) {
+  if (!confirm('ଏହି product delete କରିବ?')) return;
+  const data = getData();
+  data.products = data.products.filter(p => p.id !== id);
+  saveData(data);
+  renderAdmin();
+  showToast('🗑 Product Delete ହୋଇଗଲା');
+}
+
+function previewImg() {
+  const url = document.getElementById('f-img').value.trim();
+  const wrap = document.getElementById('img-preview-wrap');
+  const img = document.getElementById('img-preview');
+  if (url) {
+    img.src = url;
+    wrap.style.display = 'block';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function saveSettings() {
+  const name = document.getElementById('s-store-name').value.trim();
+  const pass = document.getElementById('s-password').value.trim();
+  const data = getData();
+  if (name) data.storeName = name;
+  if (pass) data.password = pass;
+  saveData(data);
+  showToast('⚙ Settings Save ହୋଇଗଲା!');
+  document.getElementById('s-password').value = '';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close overlay on background click
+document.getElementById('login-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLoginModal();
+});
+
+// Init
+renderStore();
+</script>
+</body>
+</html>
